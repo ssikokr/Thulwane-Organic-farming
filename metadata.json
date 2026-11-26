@@ -1,0 +1,6 @@
+{
+  "name": "Soweto Market Supplier Development Programme",
+  "description": " Farmer Registration System for the Soweto Market Supplier Development Programme.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

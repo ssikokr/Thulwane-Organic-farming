@@ -85,10 +85,14 @@ export const SubmittedInfoModal: React.FC<SubmittedInfoModalProps> = ({
       section: 'Farm and production',
       items: [
         !farmInfo.farmName?.trim() && 'Farm name',
+        !farmInfo.farmType && 'Primary farm type',
+        !farmInfo.farmingMethod && 'Farming method',
         !(farmInfo.produceType?.length) && 'Produce types',
         !farmInfo.estimatedMonthlyProduction?.trim() && 'Estimated monthly production',
         !farmInfo.marketsCurrentlySupplying?.trim() && 'Markets currently supplying',
         farmInfo.projectedEmployees === undefined && 'Projected employees (optional)',
+        farmInfo.certifications?.some((certification) => !certification.certificationName?.trim()) &&
+          'Certification name for one or more entries',
       ].filter((item): item is string => Boolean(item)),
     },
     {
@@ -102,9 +106,14 @@ export const SubmittedInfoModal: React.FC<SubmittedInfoModalProps> = ({
         farmInfo.waterDepartmentRegistrationStatus === 'Yes' &&
           !farmInfo.waterUseAuthorizationNumber?.trim() &&
           'Water-use authorisation reference',
-        uploadedFiles.length === 0 && 'Profile or farm photos (optional)',
+        !uploadedFiles.some((file) => file.fileType === 'profile_photo' || file.fileType === 'farm_photo') &&
+          'Profile or farm photos (optional)',
         !farmInfo.deRiskingPartners?.length && 'Support partners (optional)',
+        farmInfo.deRiskingPartners?.some((partner) => !partner.partnerName?.trim()) &&
+          'Partner name for one or more entries',
         !farmInfo.governmentSupport?.length && 'Government support details (optional)',
+        farmInfo.governmentSupport?.some((support) => !support.department?.trim() || !support.description?.trim()) &&
+          'Department or description for one or more support entries',
       ].filter((item): item is string => Boolean(item)),
     },
     {

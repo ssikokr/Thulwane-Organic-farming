@@ -20,6 +20,7 @@ export const AuthModal: React.FC = () => {
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [loginError, setLoginError] = useState('');
+  const [loginMessage, setLoginMessage] = useState('');
 
   // Register form state
   const [regFirstName, setRegFirstName] = useState('');
@@ -28,7 +29,6 @@ export const AuthModal: React.FC = () => {
   const [regEmail, setRegEmail] = useState('');
   const [regPassword, setRegPassword] = useState('');
   const [regError, setRegError] = useState('');
-  const [registrationMessage, setRegistrationMessage] = useState('');
 
   // Reset password state
   const [resetEmail, setResetEmail] = useState('');
@@ -50,7 +50,7 @@ export const AuthModal: React.FC = () => {
   const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setRegError('');
-    setRegistrationMessage('');
+    setLoginMessage('');
     if (!regFirstName.trim() || !regLastName.trim() || !regEmail.trim()) {
       setRegError('Please fill in your first name, last name, and email address.');
       return;
@@ -63,9 +63,15 @@ export const AuthModal: React.FC = () => {
         regFirstName.trim(),
         regLastName.trim()
       );
-      if (needsEmailConfirmation) {
-        setRegistrationMessage('Account created. Check your email and confirm your address before signing in.');
-      }
+      setLoginEmail(regEmail.trim());
+      setLoginPassword('');
+      setLoginError('');
+      setLoginMessage(
+        needsEmailConfirmation
+          ? 'Account created. Check your email and confirm your address before signing in.'
+          : 'Account created successfully. Please sign in to continue.'
+      );
+      setActiveTab('login');
     } catch (error) {
       setRegError(error instanceof Error ? error.message : 'Registration failed. Please try again.');
     }
@@ -175,6 +181,11 @@ export const AuthModal: React.FC = () => {
                   <span>{loginError}</span>
                 </div>
               )}
+              {loginMessage && (
+                <div role="status" className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl">
+                  {loginMessage}
+                </div>
+              )}
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
@@ -242,12 +253,6 @@ export const AuthModal: React.FC = () => {
                   <span>{regError}</span>
                 </div>
               )}
-              {registrationMessage && (
-                <div role="status" className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl">
-                  {registrationMessage}
-                </div>
-              )}
-
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1">

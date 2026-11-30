@@ -295,9 +295,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       },
     });
     if (error) throw error;
-    if (data.session) setActiveView('register');
+    const needsEmailConfirmation = !data.session;
+    if (data.session) {
+      const { error: signOutError } = await client.auth.signOut({ scope: 'local' });
+      if (signOutError) {
+        throw new Error(`Account created, but automatic sign-out failed: ${signOutError.message}`);
+      }
+    }
     setAppError('');
-    return !data.session;
+    return needsEmailConfirmation;
   };
 
   const logoutUser = async () => {

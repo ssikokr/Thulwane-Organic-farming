@@ -9,12 +9,16 @@ export const FarmerDashboard: React.FC = () => {
 
   if (!currentUser) return <div className="p-6 text-center"><p className="text-gray-600">Please log in to view your dashboard.</p></div>;
 
-  const { profile, farmInfo, registrationProgress, status, readinessScore, readinessLevel } = currentUser;
-  const isComplete = registrationProgress === 100;
+  const { profile, farmInfo, status, readinessScore, readinessLevel } = currentUser;
+  const readinessColor = readinessScore >= 80
+    ? 'green'
+    : readinessScore >= 50
+      ? 'blue'
+      : 'red';
 
   const getReadinessColor = () => {
-    if (readinessScore >= 80) return 'bg-green-600 text-white border-green-700';
-    if (readinessScore >= 50) return 'bg-blue-600 text-white border-blue-700';
+    if (readinessColor === 'green') return 'bg-green-600 text-white border-green-700';
+    if (readinessColor === 'blue') return 'bg-blue-600 text-white border-blue-700';
     return 'bg-red-500 text-white border-red-600';
   };
 
@@ -43,8 +47,8 @@ export const FarmerDashboard: React.FC = () => {
         <div className="lg:col-span-2 bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-gray-200 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
             <div className="flex items-center gap-3">
-              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${isComplete ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
-                {isComplete ? <ShieldCheck className="w-7 h-7" /> : <AlertTriangle className="w-7 h-7" />}
+              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${readinessColor === 'green' ? 'bg-emerald-100 text-emerald-700' : readinessColor === 'blue' ? 'bg-blue-100 text-blue-700' : 'bg-red-100 text-red-700'}`}>
+                {readinessColor === 'green' ? <ShieldCheck className="w-7 h-7" /> : <AlertTriangle className="w-7 h-7" />}
               </div>
               <div><h2 className="text-lg font-bold text-gray-900">Profile Readiness</h2></div>
             </div>
@@ -54,8 +58,8 @@ export const FarmerDashboard: React.FC = () => {
             </div>
           </div>
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-sm font-semibold"><span className="text-gray-700">Profile Readiness</span><span className={isComplete ? 'text-emerald-700 font-extrabold' : 'text-amber-600 font-bold'}>{registrationProgress}%</span></div>
-            <div className="w-full h-3 bg-gray-100 rounded-full overflow-hidden"><div className={`h-full transition-all duration-500 rounded-full ${isComplete ? 'bg-green-600' : 'bg-amber-500'}`} style={{ width: `${registrationProgress}%` }} /></div>
+            <div className="flex items-center justify-between text-sm font-semibold"><span className="text-gray-700">Profile Readiness</span><span className={`${readinessColor === 'green' ? 'text-emerald-700' : readinessColor === 'blue' ? 'text-blue-700' : 'text-red-700'} font-extrabold`}>{readinessScore}%</span></div>
+            <div className="w-full h-3 bg-gray-100 rounded-full overflow-hidden"><div className={`h-full transition-all duration-500 rounded-full ${readinessColor === 'green' ? 'bg-green-600' : readinessColor === 'blue' ? 'bg-blue-600' : 'bg-red-500'}`} style={{ width: `${readinessScore}%` }} /></div>
             <p className="text-[10px] text-gray-400 mt-1 italic">*This rating is only an assessment tool and does not determine acceptance into the programme.</p>
           </div>
         </div>

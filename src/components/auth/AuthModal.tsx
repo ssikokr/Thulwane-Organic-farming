@@ -63,15 +63,13 @@ export const AuthModal: React.FC = () => {
         regFirstName.trim(),
         regLastName.trim()
       );
-      setLoginEmail(regEmail.trim());
-      setLoginPassword('');
-      setLoginError('');
-      setLoginMessage(
-        needsEmailConfirmation
-          ? 'Account created. Check your email and confirm your address before signing in.'
-          : 'Account created successfully. Please sign in to continue.'
-      );
-      setActiveTab('login');
+      if (needsEmailConfirmation) {
+        setLoginEmail(regEmail.trim());
+        setLoginPassword('');
+        setLoginError('');
+        setLoginMessage('Account created. Check your email and confirm your address before signing in.');
+        setActiveTab('login');
+      }
     } catch (error) {
       setRegError(error instanceof Error ? error.message : 'Registration failed. Please try again.');
     }

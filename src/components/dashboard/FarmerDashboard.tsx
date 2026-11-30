@@ -9,12 +9,17 @@ export const FarmerDashboard: React.FC = () => {
 
   if (!currentUser) return <div className="p-6 text-center"><p className="text-gray-600">Please log in to view your dashboard.</p></div>;
 
-  const { profile, farmInfo, status, readinessScore, readinessLevel } = currentUser;
+  const { profile, farmInfo, registrationProgress, status, readinessScore, readinessLevel } = currentUser;
   const readinessColor = readinessScore >= 80
     ? 'green'
     : readinessScore >= 50
       ? 'blue'
       : 'red';
+  const profileStatus = status === 'Under Review'
+    ? 'Under review'
+    : registrationProgress === 100
+      ? 'Complete'
+      : `In progress (${registrationProgress}%)`;
 
   const getReadinessColor = () => {
     if (readinessColor === 'green') return 'bg-green-600 text-white border-green-700';
@@ -28,17 +33,26 @@ export const FarmerDashboard: React.FC = () => {
       <div className="bg-gradient-to-r from-green-800 via-green-700 to-green-800 text-white rounded-3xl p-5 sm:p-7 shadow-lg border border-green-600/40 relative overflow-hidden">
         <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div><h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Welcome, {profile.firstName} {profile.lastName}!</h1></div>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             <div className="bg-white/10 backdrop-blur-sm rounded-xl px-3 py-1.5 flex items-center gap-2 border border-white/20">
               <ShieldCheck className="w-4 h-4 text-emerald-300" />
-              <span className="text-xs font-bold text-white">Status: {status}</span>
+              <span className="text-xs font-bold text-white">
+                Account: {currentUser.user.isVerified ? 'Email confirmed' : 'Email confirmation needed'}
+              </span>
+            </div>
+            <div className="bg-white/10 backdrop-blur-sm rounded-xl px-3 py-1.5 flex items-center gap-2 border border-white/20">
+              <UserCheck className="w-4 h-4 text-emerald-300" />
+              <span className="text-xs font-bold text-white">Profile: {profileStatus}</span>
             </div>
             <div className={`${getReadinessColor()} rounded-xl px-3 py-1.5 flex items-center gap-2 border shadow-sm`}>
               <Zap className="w-4 h-4" />
-              <span className="text-xs font-bold">{readinessLevel} ({readinessScore}%)</span>
+              <span className="text-xs font-bold">Readiness estimate: {readinessLevel} ({readinessScore}%)</span>
             </div>
           </div>
         </div>
+        <p className="relative z-10 mt-3 max-w-3xl text-xs text-green-100">
+          Email confirmation is for account access. Profile status shows whether your information is complete or under review. The readiness estimate is not an approval decision.
+        </p>
         <div className="absolute -right-6 -bottom-6 opacity-10 pointer-events-none"><Sprout className="w-56 h-56 text-white" /></div>
       </div>
 

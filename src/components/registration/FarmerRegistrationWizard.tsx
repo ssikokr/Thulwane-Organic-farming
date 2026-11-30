@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   User,
   MapPin,
@@ -51,11 +51,17 @@ const SOUTH_AFRICAN_PROVINCES = [
 export const FarmerRegistrationWizard: React.FC = () => {
   const { currentUser, saveOrUpdateFarmerProfile, setActiveView } = useApp();
   const [currentStep, setCurrentStep] = useState<number>(1);
+  const [highestStepReached, setHighestStepReached] = useState(
+    currentUser?.registrationProgress === 100 ? 5 : 1
+  );
   const [showSuccessToast, setShowSuccessToast] = useState(false);
   const [expandedOpSection, setExpandedOpSection] = useState<string | null>('fixedStructures');
   const [opSectionError, setOpSectionError] = useState<string | null>(null);
+  const [stepError, setStepError] = useState('');
   const [saveError, setSaveError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [isOnline, setIsOnline] = useState(() => navigator.onLine);
+  const [lastSavedAt, setLastSavedAt] = useState(currentUser?.updatedAt || '');
 
   // 1. Personal Info
   const [firstName, setFirstName] = useState(currentUser?.profile.firstName || '');
@@ -110,6 +116,10 @@ export const FarmerRegistrationWizard: React.FC = () => {
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>(currentUser?.uploadedFiles || []);
   const [uploadingType, setUploadingType] = useState<'profile_photo' | 'farm_photo' | null>(null);
   const [uploadError, setUploadError] = useState('');
+  const [pendingUpload, setPendingUpload] = useState<{
+    fileType: 'profile_photo' | 'farm_photo';
+    file: File;
+  } | null>(null);
 
   // 5. Expanded Farm Operations
   const [fixedStructures, setFixedStructures] = useState<FixedStructure[]>(
@@ -135,6 +145,17 @@ export const FarmerRegistrationWizard: React.FC = () => {
   const [governmentSupport, setGovernmentSupport] = useState<GovernmentSupport[]>(
     currentUser?.farmInfo.governmentSupport || []
   );
+
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
 
   // --- Handlers for new arrays ---
   const addDeRiskingPartner = () => {
@@ -199,10 +220,7 @@ export const FarmerRegistrationWizard: React.FC = () => {
     setter((prev) => prev.filter((item) => (item as any).id !== id));
   };
 
-  const handleFileSelected = async (fileType: 'profile_photo' | 'farm_photo', e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
+  const uploadPhoto = async (fileType: 'profile_photo' | 'farm_photo', file: File) => {
     setUploadError('');
     if (!currentUser || !supabase) {
       setUploadError('Sign in and configure Supabase before uploading photos.');
@@ -217,6 +235,7 @@ export const FarmerRegistrationWizard: React.FC = () => {
       return;
     }
 
+    setPendingUpload({ fileType, file });
     setUploadingType(fileType);
     try {
       const safeFileName = file.name.replace(/[^A-Za-z0-9._-]/g, '_');
@@ -237,11 +256,24 @@ export const FarmerRegistrationWizard: React.FC = () => {
         sizeBytes: file.size,
       };
       setUploadedFiles((prev) => [...prev, newFile]);
+      setPendingUpload(null);
     } catch (error) {
-      setUploadError(`Photo upload failed: ${error instanceof Error ? error.message : 'Please try again.'}`);
+      setUploadError(
+        `Photo upload failed: ${error instanceof Error ? error.message : 'Please try again.'} Your selected photo is kept on this page.`
+      );
     } finally {
       setUploadingType(null);
     }
+  };
+
+  const handleFileSelected = (fileType: 'profile_photo' | 'farm_photo', e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (file) void uploadPhoto(fileType, file);
+  };
+
+  const retryPhotoUpload = () => {
+    if (pendingUpload) void uploadPhoto(pendingUpload.fileType, pendingUpload.file);
   };
 
   const toggleProduceType = (item: string) => {
@@ -280,9 +312,45 @@ export const FarmerRegistrationWizard: React.FC = () => {
     setUploadedFiles((prev) => prev.filter((f) => f.id !== id));
   };
 
+  const validateCurrentStep = () => {
+    const missingFields: string[] = [];
+
+    if (currentStep === 1) {
+      if (!firstName.trim()) missingFields.push('first name');
+      if (!lastName.trim()) missingFields.push('last name');
+      if (!dateOfBirth) missingFields.push('date of birth');
+      if (!mobileNumber.trim()) missingFields.push('mobile phone number');
+      if (!emailAddress.trim()) missingFields.push('email address');
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAddress.trim())) {
+        missingFields.push('a valid email address');
+      }
+    } else if (currentStep === 2) {
+      if (!province) missingFields.push('province');
+      if (!municipality.trim()) missingFields.push('municipality or district');
+      if (!physicalAddress.trim()) missingFields.push('farm or plot address');
+    } else if (currentStep === 3) {
+      if (!farmName.trim()) missingFields.push('farm name');
+      if (produceTypes.length === 0) missingFields.push('at least one produce type');
+      if (!estimatedMonthlyProduction.trim()) missingFields.push('estimated monthly production');
+      if (!marketsCurrentlySupplying.trim()) missingFields.push('markets currently supplying');
+    }
+
+    if (missingFields.length > 0) {
+      setStepError(`Please complete: ${missingFields.join(', ')}.`);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return false;
+    }
+
+    setStepError('');
+    return true;
+  };
+
   const handleSaveAndContinue = async () => {
     setOpSectionError(null);
+    setStepError('');
     setSaveError('');
+
+    if (!validateCurrentStep()) return;
 
     if (currentStep === 5) {
       const filledCount = [
@@ -342,7 +410,9 @@ export const FarmerRegistrationWizard: React.FC = () => {
         },
         uploadedFiles
       );
+      setLastSavedAt(new Date().toISOString());
       if (currentStep < 5) {
+        setHighestStepReached((highest) => Math.max(highest, currentStep + 1));
         setCurrentStep(currentStep + 1);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
@@ -353,7 +423,9 @@ export const FarmerRegistrationWizard: React.FC = () => {
         }, 2000);
       }
     } catch (error) {
-      setSaveError(`Could not save your profile: ${error instanceof Error ? error.message : 'Please try again.'}`);
+      setSaveError(
+        `Could not save your answers: ${error instanceof Error ? error.message : 'Please try again.'} Your answers are still on this page. Reconnect if needed, then select “Retry Save”.`
+      );
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
       setSaving(false);
@@ -373,16 +445,57 @@ export const FarmerRegistrationWizard: React.FC = () => {
     <div className="space-y-6 max-w-4xl mx-auto pb-12">
       {/* Stepper Header */}
       <div className="bg-white rounded-3xl p-4 sm:p-6 shadow-md border border-gray-200">
+        <div className="mb-4 space-y-2">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+            <p className="text-sm font-bold text-gray-900" aria-live="polite">
+              Section {currentStep} of {steps.length}: {steps[currentStep - 1].title}
+            </p>
+            <p className="text-xs text-gray-500">
+              {lastSavedAt
+                ? `Last saved to your account: ${new Date(lastSavedAt).toLocaleString()}`
+                : 'Your answers are saved to your account when you select “Save & Continue”.'}
+            </p>
+          </div>
+          <div
+            className="h-2 w-full overflow-hidden rounded-full bg-gray-100"
+            role="progressbar"
+            aria-label="Registration sections completed"
+            aria-valuemin={0}
+            aria-valuemax={steps.length}
+            aria-valuenow={currentStep - 1}
+          >
+            <div
+              className="h-full rounded-full bg-green-600 transition-all"
+              style={{ width: `${((currentStep - 1) / steps.length) * 100}%` }}
+            />
+          </div>
+          <p className="text-xs text-gray-500">
+            Complete one section at a time. Fields marked * are required. You can return to a section you have already reached.
+          </p>
+        </div>
+        {!isOnline && (
+          <div role="status" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+            Your internet connection is unavailable. Answers on this page are kept for now. Keep this page open, reconnect, then retry saving or uploading.
+          </div>
+        )}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-4">
           {steps.map((step) => {
             const Icon = step.icon;
             const isActive = currentStep === step.number;
-            const isCompleted = currentStep > step.number;
+            const isCompleted = step.number < currentStep || step.number < highestStepReached;
+            const isLocked = step.number > highestStepReached;
             return (
               <button
                 key={step.number}
-                onClick={() => setCurrentStep(step.number)}
-                className={`p-3 sm:p-4 rounded-2xl flex items-center gap-3 transition-all text-left border-2 ${
+                type="button"
+                onClick={() => {
+                  setStepError('');
+                  setCurrentStep(step.number);
+                }}
+                disabled={isLocked}
+                aria-current={isActive ? 'step' : undefined}
+                title={isLocked ? 'Save the previous section to continue.' : undefined}
+                className={`p-3 sm:p-4 rounded-2xl flex items-center gap-3 transition-all text-left border-2 disabled:cursor-not-allowed disabled:opacity-50 ${
                   isActive
                     ? 'bg-green-700 text-white border-green-700 shadow-md'
                     : isCompleted
@@ -413,6 +526,12 @@ export const FarmerRegistrationWizard: React.FC = () => {
         </div>
       </div>
 
+      {stepError && (
+        <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+          {stepError}
+        </div>
+      )}
+
       {/* Step 1: Personal */}
       {currentStep === 1 && (
         <div className="bg-white rounded-3xl p-5 sm:p-8 shadow-md border border-gray-200 space-y-5 animate-fade-in">
@@ -421,7 +540,7 @@ export const FarmerRegistrationWizard: React.FC = () => {
               <User className="w-5 h-5 text-green-700" />
               <span>1. Personal Information</span>
             </h2>
-            <p className="text-xs text-gray-500">Please enter your legal name and contact details. ID or Passport Number is optional.</p>
+            <p className="text-xs text-gray-500">Please enter your legal name and contact details. Fields marked * are needed to continue. ID or Passport Number is optional.</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -843,9 +962,21 @@ export const FarmerRegistrationWizard: React.FC = () => {
           </div>
 
           {uploadError && (
-            <div className="p-3 bg-amber-50 border border-amber-200 text-amber-800 text-xs rounded-xl flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 flex-shrink-0" />
-              <span>{uploadError}</span>
+            <div role="alert" className="p-3 bg-amber-50 border border-amber-200 text-amber-900 text-xs rounded-xl space-y-2">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                <span>{uploadError}</span>
+              </div>
+              {pendingUpload && (
+                <button
+                  type="button"
+                  onClick={retryPhotoUpload}
+                  disabled={!isOnline || uploadingType !== null}
+                  className="rounded-lg bg-amber-800 px-3 py-2 font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {uploadingType ? 'Uploading…' : isOnline ? 'Retry photo upload' : 'Reconnect to retry upload'}
+                </button>
+              )}
             </div>
           )}
 
@@ -856,13 +987,13 @@ export const FarmerRegistrationWizard: React.FC = () => {
               </div>
               <div>
                 <h3 className="font-bold text-gray-900 text-sm">Profile Photo</h3>
-                <p className="text-xs text-gray-500 mt-0.5">Optional headshot photo for identification</p>
+                <p className="text-xs text-gray-500 mt-0.5">Optional headshot. JPG, PNG, or WebP; 5 MB maximum.</p>
               </div>
               <label className="inline-block bg-green-700 hover:bg-green-800 text-white font-bold py-2 px-4 rounded-xl text-xs transition cursor-pointer">
                 {uploadingType === 'profile_photo' ? 'Uploading…' : '+ Upload Profile Photo'}
                 <input
                   type="file"
-                  accept="image/*"
+                  accept="image/jpeg,image/png,image/webp"
                   className="hidden"
                   disabled={uploadingType !== null}
                   onChange={(e) => handleFileSelected('profile_photo', e)}
@@ -876,13 +1007,13 @@ export const FarmerRegistrationWizard: React.FC = () => {
               </div>
               <div>
                 <h3 className="font-bold text-gray-900 text-sm">Farm / Tunnel Photos</h3>
-                <p className="text-xs text-gray-500 mt-0.5">Optional pictures of your crops, greenhouse, or livestock</p>
+                <p className="text-xs text-gray-500 mt-0.5">Optional farm pictures. JPG, PNG, or WebP; 5 MB maximum.</p>
               </div>
               <label className="inline-block bg-green-700 hover:bg-green-800 text-white font-bold py-2 px-4 rounded-xl text-xs transition cursor-pointer">
                 {uploadingType === 'farm_photo' ? 'Uploading…' : '+ Upload Farm Photo'}
                 <input
                   type="file"
-                  accept="image/*"
+                  accept="image/jpeg,image/png,image/webp"
                   className="hidden"
                   disabled={uploadingType !== null}
                   onChange={(e) => handleFileSelected('farm_photo', e)}
@@ -1418,11 +1549,17 @@ export const FarmerRegistrationWizard: React.FC = () => {
         <div className="flex items-center gap-2">
           <button
             onClick={handleSaveAndContinue}
-            disabled={saving}
+            disabled={saving || uploadingType !== null}
             className="bg-green-700 hover:bg-green-800 disabled:cursor-wait disabled:opacity-60 text-white font-bold py-3.5 px-7 rounded-xl shadow-md transition flex items-center gap-2 text-sm sm:text-base"
           >
             <span>
-              {saving ? 'Saving…' : currentStep < 5 ? 'Save & Continue' : 'Submit & Finish Registration'}
+              {saving
+                ? 'Saving…'
+                : saveError
+                  ? 'Retry Save'
+                  : currentStep < 5
+                    ? 'Save & Continue'
+                    : 'Submit & Finish Registration'}
             </span>
             <ArrowRight className="w-4 h-4" />
           </button>

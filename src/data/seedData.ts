@@ -94,6 +94,13 @@ export const INITIAL_FAQS: FAQItem[] = [
       'The site works on mobile phones, but an internet connection is required to sign in, save your registration, and upload photos. It does not currently save forms offline.',
     category: 'General',
   },
+  {
+    id: 'faq-106',
+    question: 'How do I correct my information or request its removal?',
+    answer:
+      'To correct information, sign in, choose Update Profile on your dashboard, edit the relevant sections, and select Save & Continue to save each section. To request removal of your account and information, email a coordinator using the contact details below and ask them to remove your account, farmer record, and uploaded photos. Never email your password or ID documents. An administrator will verify and handle the request.',
+    category: 'Data Privacy & Security',
+  },
 ];
 
 export const INITIAL_COORDINATORS: CoordinatorContact[] = [

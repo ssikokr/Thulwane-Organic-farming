@@ -22,7 +22,7 @@ export const AnnouncementsView: React.FC = () => {
       <div className="bg-white rounded-3xl p-5 sm:p-7 shadow-md border border-gray-200">
         <div className="inline-flex items-center gap-2 bg-green-100 text-green-800 text-xs font-bold px-3 py-1 rounded-full mb-2">
           <Bell className="w-3.5 h-3.5" />
-          <span>Soweto Market Programme Notices</span>
+          <span>Thulwane Organic Farming Notices</span>
         </div>
         <h1 className="text-xl sm:text-2xl font-extrabold text-gray-900">
           Latest Announcements & Training Workshops

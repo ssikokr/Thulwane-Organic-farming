@@ -67,7 +67,7 @@ const MainAppContent: React.FC = () => {
       <footer className="bg-green-900 text-green-200 py-6 px-4 border-t border-green-800 text-center text-xs space-y-2 mt-8">
         <div className="flex items-center justify-center gap-2 text-white font-semibold">
           <Sprout className="w-4 h-4 text-emerald-400" />
-          <span>Soweto Market Supplier Development Programme 2026</span>
+          <span>Thulwane Organic Farming</span>
         </div>
         <p className="max-w-md mx-auto text-green-300">
           Empowering emerging and established farmers across Gauteng with direct market access and cold chain workshops.

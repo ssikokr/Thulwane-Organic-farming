@@ -30,10 +30,10 @@ export const COMMON_PRODUCE_OPTIONS = [
 export const INITIAL_ANNOUNCEMENTS: Announcement[] = [
   {
     id: 'ann-001',
-    title: 'Welcome to the Soweto Market Supplier Development Programme 2026',
-    summary: 'Join our initiative to connect local farmers directly with commercial buyers at Soweto Market.',
+    title: 'Welcome to Thulwane Organic Farming',
+    summary: 'Join our initiative to connect local farmers with buyers and farming support.',
     content:
-      'The Soweto Market Supplier Development Programme is dedicated to empowering emerging and established farmers across Gauteng and surrounding provinces. By completing your farmer profile on this platform, registered farmers gain priority access to training workshops, cold chain grants, and direct stall allocation opportunities.',
+      'Thulwane Organic Farming supports emerging and established farmers across Gauteng and surrounding provinces. Use this platform to complete your farmer profile and learn about available training and farming support.',
     date: '2026-08-01',
     category: 'General',
     isPinned: true,
@@ -52,7 +52,7 @@ export const INITIAL_ANNOUNCEMENTS: Announcement[] = [
     title: 'Green Energy Micro-Grants Application Window',
     summary: 'Registered vegetable and fruit farmers can now apply for 50% subsidized solar pump kits.',
     content:
-      'To support sustainable farming methods, the Soweto Market Programme is partnering with green energy suppliers to subsidize solar borehole pumps. Complete your Registration Completion to 100% to qualify for assessment.',
+      'Thulwane Organic Farming supports sustainable farming methods. Complete your farmer profile to help administrators assess your farming needs.',
     date: '2026-07-15',
     category: 'Grant & Funding',
   },
@@ -61,9 +61,9 @@ export const INITIAL_ANNOUNCEMENTS: Announcement[] = [
 export const INITIAL_FAQS: FAQItem[] = [
   {
     id: 'faq-101',
-    question: 'What is the Soweto Market Supplier Development Programme?',
+    question: 'What is Thulwane Organic Farming?',
     answer:
-      'It is a developmental programme aimed at identifying, supporting, and registering emerging and established farmers so they can supply fresh produce directly to buyers at Soweto Market and commercial retailers.',
+      'Thulwane Organic Farming is a programme that supports emerging and established farmers and helps them connect with produce buyers and farming resources.',
     category: 'General',
   },
   {

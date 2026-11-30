@@ -1,6 +1,6 @@
 {
-  "name": "Soweto Market Supplier Development Programme",
-  "description": " Farmer Registration System for the Soweto Market Supplier Development Programme.",
+  "name": "Thulwane Organic Farming",
+  "description": "Farmer registration system for Thulwane Organic Farming.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

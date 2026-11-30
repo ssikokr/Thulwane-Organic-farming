@@ -52,7 +52,7 @@ export const SubmittedInfoModal: React.FC<SubmittedInfoModalProps> = ({
         <div className="bg-green-800 text-white p-5 sm:p-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-2xl bg-white/10 flex items-center justify-center"><FileText className="w-6 h-6 text-emerald-300" /></div>
-            <div><h2 className="text-lg sm:text-xl font-bold">Submitted Farmer Registration</h2><p className="text-xs text-green-200">Soweto Market Supplier Development Programme</p></div>
+            <div><h2 className="text-lg sm:text-xl font-bold">Submitted Farmer Registration</h2><p className="text-xs text-green-200">Thulwane Organic Farming</p></div>
           </div>
           <button onClick={onClose} className="text-green-200 hover:text-white p-2 rounded-xl hover:bg-green-700/60 transition"><X className="w-6 h-6" /></button>
         </div>

@@ -104,7 +104,7 @@ export const AuthModal: React.FC = () => {
           <div className="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-white/20">
             <Sprout className="w-8 h-8 text-emerald-300" />
           </div>
-          <h1 className="text-xl font-bold">Soweto Market Supplier Programme</h1>
+          <h1 className="text-xl font-bold">Thulwane Organic Farming</h1>
           <p className="text-xs text-green-200 mt-1">
             Farmer Registration
           </p>

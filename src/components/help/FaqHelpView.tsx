@@ -1,15 +1,10 @@
 import React, { useState } from 'react';
 import {
   HelpCircle,
-  Phone,
   Mail,
   Search,
   ChevronDown,
   ChevronUp,
-  MessageSquare,
-  ShieldCheck,
-  MapPin,
-  ExternalLink,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
@@ -39,13 +34,13 @@ export const FaqHelpView: React.FC = () => {
         <div>
           <div className="inline-flex items-center gap-2 bg-green-100 text-green-800 text-xs font-bold px-3 py-1 rounded-full mb-2">
             <HelpCircle className="w-3.5 h-3.5" />
-            <span>Soweto Market Support Hub</span>
+            <span>Thulwane Organic Farming Help Centre</span>
           </div>
           <h1 className="text-xl sm:text-2xl font-extrabold text-gray-900">
             Frequently Asked Questions & Help Center
           </h1>
           <p className="text-xs sm:text-sm text-gray-600 mt-1">
-            Find simple answers about registration, data privacy, and Soweto Market stall allocation.
+            Find simple answers about registration, data privacy, and farm support.
           </p>
         </div>
       </div>
@@ -115,11 +110,11 @@ export const FaqHelpView: React.FC = () => {
       <div className="bg-white rounded-3xl p-5 sm:p-7 shadow-md border border-gray-200 space-y-4">
         <div className="border-b border-gray-100 pb-3">
           <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-            <Phone className="w-5 h-5 text-green-700" />
-            <span>Contact Your Soweto Market Programme Coordinators</span>
+            <Mail className="w-5 h-5 text-green-700" />
+            <span>Contact Your Thulwane Organic Farming Coordinators</span>
           </h2>
           <p className="text-xs text-gray-500">
-            Need assistance filling out your form or have questions about produce quality standards? Speak directly with our extension officers.
+            Need help with your form or have questions? Email a coordinator. Phone support is not available.
           </p>
         </div>
 
@@ -137,15 +132,7 @@ export const FaqHelpView: React.FC = () => {
                 <p className="text-xs text-green-700 font-semibold">{coord.role}</p>
               </div>
 
-              <div className="space-y-2 text-xs">
-                <a
-                  href={`tel:${coord.phone}`}
-                  className="flex items-center gap-2 text-gray-700 hover:text-green-800 transition"
-                >
-                  <Phone className="w-4 h-4 text-green-700" />
-                  <span className="font-semibold">{coord.phone}</span>
-                </a>
-
+              <div className="text-xs">
                 <a
                   href={`mailto:${coord.email}`}
                   className="flex items-center gap-2 text-gray-700 hover:text-green-800 transition truncate"
@@ -155,14 +142,8 @@ export const FaqHelpView: React.FC = () => {
                 </a>
               </div>
 
-              <div className="pt-2 border-t border-green-200 flex items-center justify-between">
-                <span className="text-[11px] text-gray-500">Available Mon - Fri, 8AM - 4PM</span>
-                <a
-                  href={`tel:${coord.phone}`}
-                  className="bg-green-700 hover:bg-green-800 text-white font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1 shadow-sm"
-                >
-                  <span>Call Officer</span>
-                </a>
+              <div className="pt-2 border-t border-green-200">
+                <span className="text-[11px] text-gray-500">Email support: Mon - Fri, 8AM - 4PM</span>
               </div>
             </div>
           ))}
